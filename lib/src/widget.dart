@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -168,6 +168,10 @@ enum _LoadPhase { loading, loaded, failed }
 /// Public methods ([setZoom], [clearCache], etc.) are called by
 /// [Interactive3dController] and route to the correct platform.
 class Interactive3dState extends State<Interactive3d> {
+  // defaultTargetPlatform matches dart:io on devices and can be overridden in tests;
+  // read once so a debug override switched later cannot move this view to the other path.
+  late final bool _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+
   // Android (Texture API)
   Interactive3dPlatform? _platform;
   int? _textureId;
@@ -207,7 +211,7 @@ class Interactive3dState extends State<Interactive3d> {
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isIOS) return _withLoadOverlay(_buildIOSPlatformView());
+    if (_isIOS) return _withLoadOverlay(_buildIOSPlatformView());
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -616,7 +620,7 @@ class Interactive3dState extends State<Interactive3d> {
 
   Future<void> setZoom(double? level) async {
     if (level == null || !level.isFinite || level <= 0) return;
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('setZoomLevel', {'zoom': level});
     } else {
       if (_platform == null || _textureId == null) return;
@@ -633,7 +637,7 @@ class Interactive3dState extends State<Interactive3d> {
   Future<void> resetCamera() async {
     if (_loadPhase != _LoadPhase.loaded) return;
     final zoom = _validDefaultZoom;
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('resetCamera', {'zoom': zoom});
     } else {
       if (_platform == null || _textureId == null) return;
@@ -643,7 +647,7 @@ class Interactive3dState extends State<Interactive3d> {
 
   Future<void> zoomBy(double delta) async {
     if (!delta.isFinite || _loadPhase != _LoadPhase.loaded) return;
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('zoomBy', {'delta': delta});
     } else {
       if (_platform == null || _textureId == null) return;
@@ -652,7 +656,7 @@ class Interactive3dState extends State<Interactive3d> {
   }
 
   Future<void> clearCache() async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('clearCache');
     } else {
       if (_platform == null || _textureId == null) return;
@@ -661,7 +665,7 @@ class Interactive3dState extends State<Interactive3d> {
   }
 
   Future<void> refreshCacheHighlights() async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('refreshCacheHighlights');
     } else {
       if (_platform == null || _textureId == null) return;
@@ -670,7 +674,7 @@ class Interactive3dState extends State<Interactive3d> {
   }
 
   Future<void> removeFromCache(List<String> names) async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('removeFromCache', names);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -682,7 +686,7 @@ class Interactive3dState extends State<Interactive3d> {
     required bool isVisible,
     required ModelPartGroup group,
   }) async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('setPartGroupVisibility', {
         'group': group.toMap(),
         'visibility': {group.title: isVisible},
@@ -698,7 +702,7 @@ class Interactive3dState extends State<Interactive3d> {
   }
 
   Future<void> unselectEntities({List<int>? entityIds}) async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('unselectEntities', entityIds);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -710,7 +714,7 @@ class Interactive3dState extends State<Interactive3d> {
   Future<void> setEntityMaterials(List<MaterialOverride> overrides) async {
     if (overrides.isEmpty) return;
     final payload = overrides.map((o) => o.toMap()).toList();
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('setEntityMaterials', payload);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -723,7 +727,7 @@ class Interactive3dState extends State<Interactive3d> {
 
   /// Null [names] resets every active override.
   Future<void> resetEntityMaterials(List<String>? names) async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('resetEntityMaterials', names);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -737,7 +741,7 @@ class Interactive3dState extends State<Interactive3d> {
   Future<void> setEntityTextures(List<EntityTexture> textures) async {
     if (textures.isEmpty) return;
     final payload = textures.map((t) => t.toMap()).toList();
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('setEntityTextures', payload);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -750,7 +754,7 @@ class Interactive3dState extends State<Interactive3d> {
 
   /// Null [names] resets every active texture.
   Future<void> resetEntityTextures(List<String>? names) async {
-    if (Platform.isIOS) {
+    if (_isIOS) {
       await _iosMethodChannel?.invokeMethod('resetEntityTextures', names);
     } else {
       if (_platform == null || _textureId == null) return;
@@ -817,7 +821,7 @@ class Interactive3dState extends State<Interactive3d> {
     _iosEventSubscription?.cancel();
     widget.controller?.detach(this);
 
-    if (Platform.isIOS) {
+    if (_isIOS) {
       _iosMethodChannel?.invokeMethod('dispose');
       _iosMethodChannel = null;
     } else {

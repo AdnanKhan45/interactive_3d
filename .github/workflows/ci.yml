@@ -27,12 +27,14 @@ jobs:
             version: "3.44.0"
             check_format: true
             analyze_args: ""
+            test_args: "--coverage"
           # Upstream deprecations (such as material.dart moving to material_ui) land on
           # stable first; they stay visible but only the pinned job fails on infos.
           - label: stable
             version: ""
             check_format: false
             analyze_args: "--no-fatal-infos"
+            test_args: ""
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,12 +64,15 @@ jobs:
         run: flutter analyze ${{ matrix.analyze_args }}
 
       - name: Run tests
+        run: flutter test ${{ matrix.test_args }}
+
+      # Fails a PR that leaves new Dart code untested; measured on the pinned job only.
+      - name: Check test coverage
+        if: matrix.test_args != ''
         run: |
-          if [ -d test ]; then
-            flutter test
-          else
-            echo "No test directory yet."
-          fi
+          awk -F, '/^DA:/ { n++; if ($2 > 0) h++ }
+            END { printf "Dart line coverage: %.2f%% (floor 85%%)\n", 100 * h / n; exit (100 * h < 85 * n) }' \
+            coverage/lcov.info
 
   build-android:
     name: Build example (Android)
