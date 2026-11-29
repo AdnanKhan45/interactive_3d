@@ -168,8 +168,9 @@ enum _LoadPhase { loading, loaded, failed }
 /// Public methods ([setZoom], [clearCache], etc.) are called by
 /// [Interactive3dController] and route to the correct platform.
 class Interactive3dState extends State<Interactive3d> {
-  // defaultTargetPlatform matches dart:io on devices and can be overridden in tests.
-  bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+  // defaultTargetPlatform matches dart:io on devices and can be overridden in tests;
+  // read once so a debug override switched later cannot move this view to the other path.
+  late final bool _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
   // Android (Texture API)
   Interactive3dPlatform? _platform;

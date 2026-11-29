@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,6 +150,30 @@ void main() {
 
     expect(reported, isA<Exception>());
     expect(calls.map((c) => c.method), isNot(contains('loadModel')));
+  });
+
+  testWidgets('keeps using Android if the platform override changes later',
+      (tester) async {
+    final controller = Interactive3dController();
+    await pumpViewer(
+      tester,
+      Interactive3d(
+        controller: controller,
+        modelPath: 'assets/model.glb',
+        loadingWidget: const SizedBox(),
+      ),
+    );
+    calls.clear();
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await controller.clearCache();
+      await tester.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    expect(calls.map((c) => c.method), ['clearCache', 'disposeTexture']);
   });
 
   testWidgets('reports a model URL that does not load', (tester) async {
