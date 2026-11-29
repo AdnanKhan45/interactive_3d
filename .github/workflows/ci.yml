@@ -70,9 +70,9 @@ jobs:
       - name: Check test coverage
         if: matrix.test_args != ''
         run: |
-          total=$(awk -F, '/^DA:/ { n++; if ($2 > 0) h++ } END { printf "%.1f", 100 * h / n }' coverage/lcov.info)
-          echo "Dart line coverage: ${total}% (floor 85%)"
-          awk -v t="$total" 'BEGIN { exit (t + 0 < 85) }'
+          awk -F, '/^DA:/ { n++; if ($2 > 0) h++ }
+            END { printf "Dart line coverage: %.2f%% (floor 85%%)\n", 100 * h / n; exit (100 * h < 85 * n) }' \
+            coverage/lcov.info
 
   build-android:
     name: Build example (Android)
