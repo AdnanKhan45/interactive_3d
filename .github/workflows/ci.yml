@@ -161,7 +161,8 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # SwiftShader's own GLSL compiler rejects Filament's blitLow shader here; ANGLE compiles it.
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: cd example && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/plugin_test.dart -d emulator-5554
 
