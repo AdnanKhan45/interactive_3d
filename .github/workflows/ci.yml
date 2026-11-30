@@ -119,6 +119,71 @@ jobs:
         working-directory: example/ios
         run: |
           udid=$(xcrun simctl list devices available -j \
-            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid // empty')
+          [ -n "$udid" ] || { echo "No iPhone simulator found"; exit 1; }
           xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
             -destination "id=$udid" -only-testing:RunnerTests -quiet
+
+  # Runs the plugin in the example app on an emulator and a simulator; a native
+  # crash fails the run.
+  device-android:
+    name: Device tests (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      # Builds before the emulator starts, so the slow cold build is not spent waiting on it.
+      - name: Build debug APK
+        working-directory: example
+        run: flutter build apk --debug
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: cd example && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/plugin_test.dart -d emulator-5554
+
+  device-ios:
+    name: Device tests (iOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Run on a simulator
+        working-directory: example
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid // empty')
+          [ -n "$udid" ] || { echo "No iPhone simulator found"; exit 1; }
+          xcrun simctl bootstatus "$udid" -b
+          flutter drive --driver=test_driver/integration_test.dart \
+            --target=integration_test/plugin_test.dart -d "$udid"
