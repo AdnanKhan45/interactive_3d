@@ -63,6 +63,8 @@ android {
     }
 
     testOptions {
+        // Plain JVM tests: android.os stubs return defaults instead of throwing.
+        unitTests.returnDefaultValues = true
         unitTests.all {
             useJUnitPlatform()
 

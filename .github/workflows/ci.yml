@@ -95,6 +95,10 @@ jobs:
         working-directory: example
         run: flutter build apk --debug
 
+      - name: Run Kotlin unit tests
+        working-directory: example/android
+        run: ./gradlew :interactive_3d:testDebugUnitTest
+
   build-ios:
     name: Build example (iOS)
     runs-on: macos-latest
@@ -110,3 +114,11 @@ jobs:
       - name: Build for simulator
         working-directory: example
         run: flutter build ios --simulator --debug --no-codesign
+
+      - name: Run Swift unit tests
+        working-directory: example/ios
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
+            -destination "id=$udid" -only-testing:RunnerTests -quiet
