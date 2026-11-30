@@ -210,7 +210,10 @@ class Interactive3DPlatformView: NSObject, FlutterPlatformView, FlutterStreamHan
         selection.reset()
 
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, !self.isDisposed else {
+                result(FlutterError(code: "DISPOSED", message: "The 3D view was disposed before loading finished", details: nil))
+                return
+            }
             do {
                 try self.sceneManager.loadModel(
                     modelBytes: modelBytes, name: modelName, resources: resources)
@@ -595,8 +598,11 @@ class Interactive3DPlatformView: NSObject, FlutterPlatformView, FlutterStreamHan
         guard !isDisposed else { return }
         isDisposed = true
 
+        // cleanup also runs from deinit, where forming a weak reference to self
+        // (as delegate = self would) aborts the app, so clear the delegate outright.
+        awaitingFirstFrame = false
         awaitingHomePose = false
-        updateFrameListener()
+        scnView.delegate = nil
         finishLoad(FlutterError(code: "DISPOSED", message: "The 3D view was disposed before loading finished", details: nil))
 
         // Break retain cycles
