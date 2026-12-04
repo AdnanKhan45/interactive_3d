@@ -8,12 +8,13 @@ import 'package:integration_test/integration_test.dart';
 import 'package:interactive_3d/interactive_3d.dart';
 import 'package:interactive_3d_example/shared/demo_assets.dart';
 
-// Runs the plugin on a real device or emulator. A native crash ends the app,
-// which fails the run, so most tests only need to reach their last line.
+// A native crash ends the app and fails the run, so most tests only need to
+// reach their last line. Not run in CI: Filament cannot draw on its software GPU.
+// From example/: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/plugin_test.dart -d <device>
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // Emulators in CI render in software, so loads can take a while.
+  // A cold first load on an emulator can take a while.
   const loadTimeout = Duration(seconds: 90);
   final isAndroid = defaultTargetPlatform == TargetPlatform.android;
 
