@@ -119,6 +119,7 @@ jobs:
         working-directory: example/ios
         run: |
           udid=$(xcrun simctl list devices available -j \
-            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid // empty')
+          [ -n "$udid" ] || { echo "No iPhone simulator found"; exit 1; }
           xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
             -destination "id=$udid" -only-testing:RunnerTests -quiet
