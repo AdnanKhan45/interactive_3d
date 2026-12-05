@@ -1,3 +1,9 @@
+## 2.6.1
+
+* 21st release of `interactive_3d`: **Steadier iOS** 🛠️
+- iOS crash fix: closing a view while its model is still loading no longer crashes the app.
+- Try it out by leaving any page in the example app while the model is still loading.
+
 ## 2.6.0
 
 * 20th release of `interactive_3d`: **Move the View** ✋
