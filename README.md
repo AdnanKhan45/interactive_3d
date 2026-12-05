@@ -30,8 +30,14 @@
   </tr>
 </table>
 
+## Used in production
+
+- **DentaSmart** ([App Store](https://apps.apple.com/us/app/dentasmart/id6670311232), [Google Play](https://play.google.com/store/apps/details?id=com.dentaSmart.app.android)): a dental assessment app. Patients tap a specific tooth on a 3D model, and the selection feeds the app's AI analysis. This is where `interactive_3d` started.
+- Independent developers also ship it in their own apps and fix issues upstream.
+
 ## Contents
 
+- [Used in production](#used-in-production)
 - [Features](#features)
 - [Platform support](#platform-support)
 - [Installation](#installation)
@@ -470,6 +476,15 @@ The [example app](example) has one small page per feature, each with a "What to 
 Contributions are welcome. If you find a bug or want a feature, open an issue, and feel free to raise a PR. You can also reach me on [LinkedIn](https://www.linkedin.com/in/muhammad-adnan-developer/) about any issue you open, whether or not you plan to contribute.
 
 This plugin keeps improving over time, and your contribution is invaluable.
+
+### Contributors
+
+<p>
+  <a href="https://github.com/progressify"><img src="https://github.com/progressify.png?size=120" width="60" alt="@progressify" /></a>
+  <a href="https://github.com/JI4JUN"><img src="https://github.com/JI4JUN.png?size=120" width="60" alt="@JI4JUN" /></a>
+</p>
+
+Thank you to everyone who has contributed code or reported an issue. Each one has made the plugin better.
 
 ## Maintainer
 
